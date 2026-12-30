@@ -23,20 +23,24 @@
   <p>Clip Cartel accesses only the minimum scopes explicitly authorized by the account owner via OAuth:</p>
   <ul>
     <li><strong>TikTok Login Kit &amp; Content Posting API</strong>: <code>user.info.basic</code> (display connected creator profile), <code>video.upload</code> (upload draft videos to TikTok inbox), and <code>video.publish</code> (publish videos selected by the creator with chosen privacy/interaction settings).</li>
-    <li><strong>YouTube Data API v3</strong>: OAuth upload scope to publish Shorts to the authorized channel.</li>
+    <li><strong>YouTube Data API v3</strong>: <code>https://www.googleapis.com/auth/youtube.upload</code> (upload Shorts to the authorized channel via <code>videos.insert</code>).</li>
     <li><strong>Instagram API with Instagram Login</strong>: <code>instagram_business_content_publish</code> to publish Reels to the authorized Creator account.</li>
   </ul>
 
-  <h2>2. How Data Is Stored &amp; Used</h2>
-  <p>All OAuth access tokens, refresh tokens, video files, and scheduling metadata are stored <strong>locally</strong> on the operator's personal computer inside <code>.env</code> and a local SQLite database. Data is used solely to format, preview, and publish videos chosen by the account owner.</p>
+  <h2>2. YouTube API Services &amp; Google User Data</h2>
+  <p>Clip Cartel Studio uses <strong>YouTube API Services</strong> to upload videos solely to the channel owner's authorized YouTube channel (<code>@itsclipcartel</code>). By using YouTube features in Clip Cartel Studio, you acknowledge and agree to be bound by the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a> and the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.</p>
+  <p>We request only the <code>https://www.googleapis.com/auth/youtube.upload</code> scope (no read/delete access to watch history, comments, subscribers, or private emails). OAuth credentials (<code>youtube_token.json</code>) and upload metadata are stored exclusively on the operator's local machine, are never transferred to or shared with third parties, are never sold or used for advertising, and are never used to train AI/ML models.</p>
 
-  <h2>3. Data Sharing &amp; Retention</h2>
-  <p>Clip Cartel does <strong>not</strong> sell, rent, advertise against, or share user data with any third-party data broker or analytics service. Tokens are sent directly only to the official API endpoints of TikTok, Google/YouTube, or Meta/Instagram to fulfill operator-initiated uploads. When staging an Instagram Reel, the single video file is temporarily served via an encrypted HTTPS tunnel only for the duration of Meta's container ingestion and is torn down immediately afterward.</p>
+  <h2>3. How Data Is Stored &amp; Used</h2>
+  <p>All OAuth access tokens, refresh tokens, video files, and scheduling metadata are stored <strong>locally</strong> on the operator's personal computer inside <code>.env</code>, <code>youtube_token.json</code>, and a local SQLite database. Data is used solely to format, preview, and publish videos chosen by the account owner.</p>
 
-  <h2>4. Revocation &amp; Deletion</h2>
-  <p>You may revoke access at any time in your TikTok, Google, or Instagram account security settings and delete local token files (<code>.env</code>, <code>youtube_token.json</code>, <code>workspace/clipfarm.db</code>) from your machine.</p>
+  <h2>4. Data Sharing &amp; Retention</h2>
+  <p>Clip Cartel does <strong>not</strong> sell, rent, advertise against, or share user data with any third-party data broker or analytics service. Tokens are sent directly only to the official API endpoints of TikTok, Google/YouTube, or Meta/Instagram to fulfill operator-initiated uploads. Data is retained only on the local computer until revoked or deleted by the user.</p>
 
-  <h2>5. Contact</h2>
+  <h2>5. Revocation &amp; Deletion</h2>
+  <p>You may revoke Google/YouTube API access at any time via your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">Google Security Settings (Third-party apps &amp; services)</a>. You may also revoke access in your TikTok or Instagram account security settings and immediately delete local token files (<code>.env</code>, <code>youtube_token.json</code>, <code>workspace/clipfarm.db</code>) from your machine. To request deletion or ask privacy questions, contact <a href="mailto:xjedaad@gmail.com">xjedaad@gmail.com</a>.</p>
+
+  <h2>6. Contact</h2>
   <p>For privacy requests, contact <a href="mailto:xjedaad@gmail.com">xjedaad@gmail.com</a>.</p>
   <p><a href="./index.html">&larr; Back to Clip Cartel</a></p>
 </main>
