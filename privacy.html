@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy Policy — Clip Cartel</title>
+<style>
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #090b10; color: #e8ecf4; line-height: 1.7; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 24px 80px; }
+  h1 { font-size: 28px; margin-bottom: 4px; }
+  h2 { font-size: 18px; margin-top: 28px; color: #93c5fd; }
+  p, li { color: #b4bfd4; }
+  a { color: #60a5fa; }
+  .meta { color: #7c8aa6; font-size: 13px; margin-bottom: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Privacy Policy</h1>
+  <div class="meta">Clip Cartel (@itsclipcartel) · Effective Date: December 29, 2026</div>
+
+  <h2>1. Data We Access</h2>
+  <p>Clip Cartel accesses only the minimum scopes explicitly authorized by the account owner via OAuth:</p>
+  <ul>
+    <li><strong>TikTok Login Kit &amp; Content Posting API</strong>: <code>user.info.basic</code> (display connected creator profile), <code>video.upload</code> (upload draft videos to TikTok inbox), and <code>video.publish</code> (publish videos selected by the creator with chosen privacy/interaction settings).</li>
+    <li><strong>YouTube Data API v3</strong>: OAuth upload scope to publish Shorts to the authorized channel.</li>
+    <li><strong>Instagram API with Instagram Login</strong>: <code>instagram_business_content_publish</code> to publish Reels to the authorized Creator account.</li>
+  </ul>
+
+  <h2>2. How Data Is Stored &amp; Used</h2>
+  <p>All OAuth access tokens, refresh tokens, video files, and scheduling metadata are stored <strong>locally</strong> on the operator's personal computer inside <code>.env</code> and a local SQLite database. Data is used solely to format, preview, and publish videos chosen by the account owner.</p>
+
+  <h2>3. Data Sharing &amp; Retention</h2>
+  <p>Clip Cartel does <strong>not</strong> sell, rent, advertise against, or share user data with any third-party data broker or analytics service. Tokens are sent directly only to the official API endpoints of TikTok, Google/YouTube, or Meta/Instagram to fulfill operator-initiated uploads. When staging an Instagram Reel, the single video file is temporarily served via an encrypted HTTPS tunnel only for the duration of Meta's container ingestion and is torn down immediately afterward.</p>
+
+  <h2>4. Revocation &amp; Deletion</h2>
+  <p>You may revoke access at any time in your TikTok, Google, or Instagram account security settings and delete local token files (<code>.env</code>, <code>youtube_token.json</code>, <code>workspace/clipfarm.db</code>) from your machine.</p>
+
+  <h2>5. Contact</h2>
+  <p>For privacy requests, contact <a href="mailto:xjedaad@gmail.com">xjedaad@gmail.com</a>.</p>
+  <p><a href="./index.html">&larr; Back to Clip Cartel</a></p>
+</main>
+</body>
+</html>

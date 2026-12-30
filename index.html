@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clip Cartel Studio — Local Desktop Short-Form Editor &amp; Official API Publisher</title>
+<meta name="description" content="Clip Cartel Studio is a local Windows desktop application for formatting, captioning, quality-checking, and publishing short-form vertical videos via official platform APIs.">
+<style>
+  :root {
+    --bg: #080a0f;
+    --bg-elev: #0f1420;
+    --card: #121826;
+    --border: #232d45;
+    --border-hover: #4f8cff;
+    --text: #eef2fa;
+    --muted: #98a6c2;
+    --dim: #6f7d99;
+    --accent: #4f8cff;
+    --accent-2: #22d3ee;
+    --green: #34d399;
+    --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 20% 0%, rgba(79, 140, 255, 0.14), transparent 42%),
+                radial-gradient(circle at 85% 15%, rgba(34, 211, 238, 0.09), transparent 36%),
+                var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  a { color: inherit; }
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(8, 10, 15, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(35, 45, 69, 0.7);
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+    gap: 16px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: -0.02em;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .nav-links a { text-decoration: none; transition: color 0.15s ease; }
+  .nav-links a:hover { color: var(--text); }
+
+  /* Hero */
+  .hero { padding: 76px 0 60px; }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    background: rgba(79, 140, 255, 0.12);
+    border: 1px solid rgba(79, 140, 255, 0.35);
+    color: #b7d2ff;
+  }
+  .badge.green {
+    background: rgba(52, 211, 153, 0.1);
+    border-color: rgba(52, 211, 153, 0.35);
+    color: #9ff0cf;
+  }
+  .badge.cyan {
+    background: rgba(34, 211, 238, 0.1);
+    border-color: rgba(34, 211, 238, 0.35);
+    color: #a5f3fc;
+  }
+  h1 {
+    font-size: clamp(34px, 5vw, 54px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    margin: 0 0 18px;
+    max-width: 820px;
+  }
+  .gradient-text {
+    background: linear-gradient(90deg, #93c5fd, #22d3ee 55%, #a78bfa);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero-sub {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 680px;
+    margin: 0 0 30px;
+  }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 14.5px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .btn:hover { border-color: var(--border-hover); transform: translateY(-1px); }
+  .btn.primary {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    border-color: #60a5fa;
+    color: #fff;
+  }
+
+  /* Preview strip */
+  .app-mockup {
+    margin-top: 48px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+  .mockup-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    background: #0c101a;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .dots { display: flex; gap: 7px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #2c3650; }
+  .dot.r { background: #ef4444; }
+  .dot.y { background: #f59e0b; }
+  .dot.g { background: #10b981; }
+  .mockup-body {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    min-height: 230px;
+  }
+  .mockup-side {
+    padding: 18px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #0b0f18;
+  }
+  .side-item {
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .side-item.active {
+    background: rgba(79, 140, 255, 0.16);
+    color: #dbeafe;
+    border: 1px solid rgba(79, 140, 255, 0.35);
+    font-weight: 600;
+  }
+  .mockup-main {
+    padding: 22px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    align-content: start;
+  }
+  .stat-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .stat-label { font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat-val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .queue-box {
+    grid-column: 1 / -1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: grid;
+    gap: 10px;
+  }
+  .queue-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+    color: var(--muted);
+    padding-top: 8px;
+    border-top: 1px solid rgba(35, 45, 69, 0.65);
+  }
+  .queue-row:first-child { padding-top: 0; border-top: none; }
+  .pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.14);
+    color: #6ee7b7;
+  }
+  .pill.blue { background: rgba(79, 140, 255, 0.16); color: #93c5fd; }
+
+  /* Sections */
+  section { padding: 64px 0; border-top: 1px solid rgba(35, 45, 69, 0.55); }
+  .section-title {
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    margin: 0 0 10px;
+  }
+  .section-lead {
+    color: var(--muted);
+    max-width: 680px;
+    margin: 0 0 34px;
+    font-size: 16px;
+  }
+
+  /* Grids */
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    transition: border-color 0.15s ease;
+  }
+  .card:hover { border-color: rgba(79, 140, 255, 0.55); }
+  .card-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(79, 140, 255, 0.14);
+    border: 1px solid rgba(79, 140, 255, 0.3);
+    margin-bottom: 14px;
+    font-size: 18px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 16.5px; letter-spacing: -0.01em; }
+  .card p { margin: 0; font-size: 14px; color: var(--muted); }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(34, 211, 238, 0.15);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    color: #67e8f9;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  /* Scopes Table */
+  .scope-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .scope-item {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 16px;
+    padding: 18px 22px;
+    border-top: 1px solid var(--border);
+    align-items: start;
+  }
+  .scope-item:first-child { border-top: none; }
+  .scope-name code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: rgba(79, 140, 255, 0.12);
+    border: 1px solid rgba(79, 140, 255, 0.3);
+    color: #bfdbfe;
+  }
+  .scope-desc { font-size: 14.5px; color: var(--muted); }
+  .scope-desc strong { color: var(--text); }
+  .security-note {
+    margin-top: 18px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: rgba(52, 211, 153, 0.07);
+    border: 1px solid rgba(52, 211, 153, 0.28);
+    color: #b7f5db;
+    font-size: 14px;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 36px 0 48px;
+    color: var(--dim);
+    font-size: 13.5px;
+  }
+  .foot-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
+  .foot-links a { color: var(--muted); text-decoration: none; }
+  .foot-links a:hover { color: var(--text); }
+
+  @media (max-width: 860px) {
+    .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mockup-body { grid-template-columns: 1fr; }
+    .mockup-side { display: none; }
+    .mockup-main { grid-template-columns: 1fr; }
+    .scope-item { grid-template-columns: 1fr; gap: 8px; }
+  }
+  @media (max-width: 560px) {
+    .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .nav-links { gap: 12px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a href="./index.html" class="brand">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="url(#cc_grad)"/>
+        <path d="M12 10L23 16L12 22V10Z" fill="#FFFFFF"/>
+        <defs>
+          <linearGradient id="cc_grad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#3B82F6"/>
+            <stop offset="1" stop-color="#06B6D4"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span>Clip Cartel Studio</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#workflow">How It Works</a>
+      <a href="#tiktok">TikTok Integration</a>
+      <a href="./terms.html">Terms</a>
+      <a href="./privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="container hero">
+    <div class="badge-row">
+      <span class="badge">Windows 10/11 Desktop</span>
+      <span class="badge green">100% Local Processing</span>
+      <span class="badge cyan">Official API Publishing</span>
+    </div>
+    <h1><span class="gradient-text">Clip Cartel Studio</span> — Local Short-Form Editor &amp; Official API Publisher</h1>
+    <p class="hero-sub">
+      A private desktop studio operated by <strong>@itsclipcartel</strong> to detect standout creator moments, render 1080×1920 vertical clips with burned captions and loudness normalization, verify quality gates, and publish directly to authorized TikTok, YouTube Shorts, and Instagram Reels accounts.
+    </p>
+    <div class="cta-row">
+      <a href="#tiktok" class="btn primary">TikTok API Integration</a>
+      <a href="#workflow" class="btn">See How It Works</a>
+      <a href="./privacy.html" class="btn">Privacy Policy</a>
+    </div>
+
+    <div class="app-mockup" aria-label="Clip Cartel Studio desktop dashboard preview">
+      <div class="mockup-bar">
+        <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+        <span>Clip Cartel Hub — Local Desktop Dashboard</span>
+        <span>@itsclipcartel</span>
+      </div>
+      <div class="mockup-body">
+        <div class="mockup-side">
+          <div class="side-item active">Dashboard</div>
+          <div class="side-item">Studio Queue</div>
+          <div class="side-item">Creators</div>
+          <div class="side-item">Connections</div>
+          <div class="side-item">Brand Assets</div>
+        </div>
+        <div class="mockup-main">
+          <div class="stat-box">
+            <div class="stat-label">Render Spec</div>
+            <div class="stat-val">1080×1920</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Audio Target</div>
+            <div class="stat-val">-14 LUFS</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">QC Gate</div>
+            <div class="stat-val">70+ Score</div>
+          </div>
+          <div class="queue-box">
+            <div class="queue-row">
+              <span>Template A — Reaction Loop (6–15s split-screen)</span>
+              <span class="pill">QC Passed</span>
+            </div>
+            <div class="queue-row">
+              <span>Template B — Story / Premise (30–90s letterbox + captions)</span>
+              <span class="pill blue">Ready to Post</span>
+            </div>
+            <div class="queue-row">
+              <span>Template C — Narrated Mini-Story (90–180s split-screen)</span>
+              <span class="pill">Scheduled</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="container">
+      <h2 class="section-title">Core Desktop Features</h2>
+      <p class="section-lead">Built for consistent quality, local privacy, and strict compliance with official developer APIs.</p>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-icon">&#127919;</div>
+          <h3>Moment Detection &amp; 0–100 Scoring</h3>
+          <p>Transcribes source media locally and scores candidate segments across hook speed, visual emotion, muted legibility, payoff tension, share potential, audience size, and brand safety.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">&#127916;</div>
+          <h3>3 Vertical 1080×1920 Templates</h3>
+          <p>Automated presets for <strong>Reaction Loops</strong> (6–15s), <strong>Story/Premise</strong> letterbox edits (30–90s), and <strong>Narrated Mini-Stories</strong> (90–180s) with clean speaker/evidence framing.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">&#128266;</div>
+          <h3>Burned Captions &amp; -14 LUFS Audio</h3>
+          <p>Word-timestamped high-contrast subtitles with safe-zone wrapping, silence trimming for tight pacing, and broadcast loudness normalization to -14 LUFS.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">&#9989;</div>
+          <h3>Automated Quality Control Gate</h3>
+          <p>Every rendered MP4 is checked for resolution, duration bounds, audio loudness, dead-air gaps, headline framing, unique platform copy, and original source attribution before queueing.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">&#128421;</div>
+          <h3>Clip Cartel Hub Dashboard</h3>
+          <p>Manage rendered videos, preview clips, edit creator metadata, configure publishing windows, and connect authorized platform accounts from a single local desktop interface.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">&#128279;</div>
+          <h3>Official Multi-Platform APIs</h3>
+          <p>Publishes only through sanctioned official integrations: TikTok Content Posting API &amp; Login Kit, YouTube Data API v3, and Instagram API with Instagram Login.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="workflow">
+    <div class="container">
+      <h2 class="section-title">How It Works</h2>
+      <p class="section-lead">A transparent four-stage desktop workflow with creator review and explicit publishing controls.</p>
+      <div class="grid-4">
+        <div class="card">
+          <div class="step-num">1</div>
+          <h3>Ingest &amp; Detect</h3>
+          <p>Monitor approved source channels, transcribe locally, and rank high-scoring moments on the 0–100 rubric.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">2</div>
+          <h3>Render &amp; QC</h3>
+          <p>Format into the assigned vertical template with captions, normalized audio, and automated pre-flight QC checks.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">3</div>
+          <h3>Creator Review</h3>
+          <p>Preview clips in Clip Cartel Hub, verify titles and creator credits, and choose privacy and interaction settings.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">4</div>
+          <h3>Publish via API</h3>
+          <p>Submit approved clips to TikTok, YouTube Shorts, and Instagram Reels via official OAuth-authorized endpoints.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tiktok">
+    <div class="container">
+      <h2 class="section-title">TikTok Integration &amp; Scope Transparency</h2>
+      <p class="section-lead">
+        Clip Cartel Studio connects to TikTok strictly via official OAuth 2.0 (Login Kit and Content Posting API) with the minimum permissions required for creator-initiated publishing.
+      </p>
+      <div class="scope-panel">
+        <div class="scope-item">
+          <div class="scope-name"><code>user.info.basic</code></div>
+          <div class="scope-desc"><strong>Login Kit — Profile Verification:</strong> Authenticates the account owner and displays the connected TikTok profile name and avatar inside the desktop Hub so the creator can confirm which account is linked.</div>
+        </div>
+        <div class="scope-item">
+          <div class="scope-name"><code>video.upload</code></div>
+          <div class="scope-desc"><strong>Content Posting API — Draft Upload:</strong> Transfers QC-passed vertical MP4 files directly to the creator's TikTok inbox as drafts for optional in-app editing, audio selection, and final review.</div>
+        </div>
+        <div class="scope-item">
+          <div class="scope-name"><code>video.publish</code></div>
+          <div class="scope-desc"><strong>Content Posting API — Direct Post:</strong> Publishes videos selected by the creator with explicit caption, privacy level, duet, stitch, and comment settings configured before upload.</div>
+        </div>
+      </div>
+      <div class="security-note">
+        <strong>Local-First Security:</strong> All OAuth tokens, rendered MP4 files, and post metadata remain stored locally on the operator's computer. Clip Cartel Studio never sells user data, shares tokens with third parties, or operates outside official platform APIs.
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container foot-row">
+    <div>&copy; 2026 Clip Cartel Studio (@itsclipcartel) &middot; Contact: <a href="mailto:xjedaad@gmail.com">xjedaad@gmail.com</a></div>
+    <div class="foot-links">
+      <a href="./index.html">Home</a>
+      <a href="./terms.html">Terms of Service</a>
+      <a href="./privacy.html">Privacy Policy</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
